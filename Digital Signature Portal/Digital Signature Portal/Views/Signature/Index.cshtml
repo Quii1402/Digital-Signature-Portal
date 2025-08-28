@@ -1,0 +1,1138 @@
+﻿
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hệ thống chữ ký số nội bộ – Con dấu động</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c5aa0;
+            --primary-dark: #1e3f73;
+            --secondary: #f8f9fa;
+            --accent: #28a745;
+            --accent-dark: #219653;
+            --warning: #e67e22;
+            --danger: #dc3545;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gray: #6c757d;
+            --border: #dee2e6;
+            --shadow: rgba(0, 0, 0, 0.08);
+            --shadow-hover: rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e9f2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-1 {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+        }
+
+        .header-1::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 3px;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin: 0 0 10px;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: var(--gray);
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .panel {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 22px;
+            background: #fff;
+            box-shadow: 0 5px 15px var(--shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .panel:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px var(--shadow-hover);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-title {
+            color: var(--primary);
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-icon {
+            background: var(--primary);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: var(--secondary);
+            border-radius: 10px;
+        }
+
+        .hint {
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        input[type="range"] {
+            width: 120px;
+            accent-color: var(--primary);
+        }
+
+        button {
+            appearance: none;
+            border: 0;
+            border-radius: 8px;
+            padding: 12px 18px;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px var(--shadow);
+            background: var(--primary-dark);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: var(--gray);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-accent {
+            background: var(--accent);
+        }
+
+        .btn-accent:hover {
+            background: var(--accent-dark);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+        }
+
+        .btn-warning:hover {
+            background: #d35400;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: #bd2130;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+        }
+
+        .btn-info:hover {
+            background: #138496;
+        }
+
+        .form-group {
+            margin: 15px 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="date"] {
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            width: 100%;
+            box-sizing: border-box;
+            font-size: 15px;
+            transition: all 0.2s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="date"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(44, 90, 160, 0.1);
+        }
+
+        .loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.92);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .stamp-preview {
+            margin-top: 15px;
+            text-align: center;
+            border: 2px dashed #ccc;
+            padding: 15px;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+
+        .alert {
+            padding: 15px 18px;
+            border-radius: 10px;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+        }
+
+        .alert-error {
+            background: #fee;
+            color: var(--danger);
+            border: 1px solid #fcc;
+        }
+
+        .alert-info {
+            background: #e8f4ff;
+            color: var(--primary);
+            border: 1px solid #b3d9ff;
+        }
+
+        .alert-success {
+            background: #e8f7ef;
+            color: #28a745;
+            border: 1px solid #b7e4c7;
+        }
+
+        .file-input-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .file-input-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            background: var(--secondary);
+            border-radius: 8px;
+            border: 2px dashed #ccc;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .file-input-label:hover {
+            border-color: var(--primary);
+            background: #e8f4ff;
+        }
+
+        .file-name {
+            font-size: 14px;
+            color: var(--gray);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 70%;
+        }
+
+        .page-container {
+            position: relative;
+            margin: 0 auto 20px;
+            background: #fff;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        canvas.page-canvas {
+            display: block;
+        }
+
+        .stamp-container {
+            position: absolute;
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+            z-index: 10;
+        }
+
+        .requirements {
+            margin: 20px 0;
+            padding: 15px;
+            background: var(--secondary);
+            border-radius: 8px;
+        }
+
+        .requirements ul {
+            padding-left: 20px;
+            margin: 10px 0 0;
+        }
+
+        .requirements li {
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .action-buttons button {
+            flex: 1;
+            min-width: 140px;
+            justify-content: center;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 56px;
+            color: #e5e7eb;
+            margin-bottom: 15px;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+        }
+
+        /* Signature verification styles */
+        .signature-result {
+            margin-top: 20px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 15px;
+            background: var(--secondary);
+        }
+
+        .signature-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .signature-valid {
+            border-left: 4px solid var(--accent);
+        }
+
+        .signature-invalid {
+            border-left: 4px solid var(--danger);
+        }
+
+        .signature-detail {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 8px 15px;
+            margin-top: 10px;
+        }
+
+        .signature-detail dt {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .signature-detail dd {
+            margin: 0;
+            color: var(--gray);
+        }
+
+        .verification-panel {
+            margin-top: 25px;
+        }
+
+        /* Page navigation for PDF - removed */
+        .page-navigation {
+            display: none;
+        }
+
+        media (max-width: 992px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+            
+            .toolbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        media (max-width: 576px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            .panel {
+                padding: 18px;
+            }
+            
+            h1 {
+                font-size: 26px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .action-buttons button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+        <div>Đang xử lý...</div>
+    </div>
+
+    <div class="container">
+        <div class="header-1">
+            <h1>HỆ THỐNG CHỮ KÝ SỐ NỘI BỘ</h1>
+            <p class="subtitle">Ứng dụng con dấu động cho tài liệu PDF</p>
+        </div>
+        
+        <div class="grid">
+            <!-- PDF preview -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-icon">
+                        <i class="fas fa-file-pdf"></i>
+                    </div>
+                    <h2 class="panel-title">Xem trước PDF & Con dấu động</h2>
+                </div>
+                
+                <div class="toolbar">
+                    <span class="hint">Kéo thả con dấu. Kích thước:</span>
+                    <input id="sizeRange" type="range" min="80" max="320" value="160" />
+                    <button id="btnCenter" type="button"><i class="fas fa-align-center"></i> Căn giữa</button>
+                    <button id="btnRemove" type="button" class="btn-danger"><i class="fas fa-trash"></i> Xóa con dấu</button>
+                </div>
+
+                <div id="pdfPreview" style="position:relative;border:1px solid #e5e7eb;background:#fafafa;border-radius:8px;max-height:78vh;overflow:auto;padding:15px">
+                    <div style="text-align:center;padding:50px;color:#777">
+                        <i class="fas fa-file-pdf" style="font-size:48px;color:#e5e7eb;margin-bottom:15px;"></i>
+                        <p>Chọn file PDF để xem trước</p>
+                    </div>
+                </div>
+
+                <div class="hint" style="margin-top:15px">
+                    <i class="fas fa-info-circle"></i> Vị trí & kích thước con dấu sẽ được dùng khi ký số.
+                </div>
+            </div>
+
+            <!-- Form -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-icon">
+                        <i class="fas fa-info-circle"></i>
+                    </div>
+                    <h2 class="panel-title">Thông tin ký số</h2>
+                </div>
+
+                <div class="alert alert-info" id="infoAlert">
+                    <i class="fas fa-info-circle"></i>
+                    <div>Vui lòng điền đầy đủ thông tin và chọn tệp để ký số</div>
+                </div>
+
+                <div class="alert alert-error" id="errorAlert" style="display:none">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <div id="errorMessage"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="signerName">Họ và tên</label>
+                    <input id="signerName" type="text" placeholder="Nguyễn Văn A" />
+                </div>
+                
+                <div class="form-group">
+                    <label for="signDate">Ngày ký</label>
+                    <input id="signDate" type="date" />
+                </div>
+                
+                <div class="form-group">
+                    <label for="tvnCode">Mã TVN</label>
+                    <input id="tvnCode" type="text" placeholder="TVN123456" />
+                </div>
+
+                <div class="stamp-preview">
+                    <div class="hint" style="margin-bottom:12px">Xem trước con dấu:</div>
+                    <div id="stampPreview"></div>
+                </div>
+
+                <div class="requirements">
+                    <div class="hint" style="font-weight:bold;margin-bottom:10px">Các tệp bắt buộc:</div>
+                    <ul>
+                        <li>File PDF cần ký số</li>
+                    </ul>
+                </div>
+
+                <div class="form-group">
+                    <label for="pdfFile">File PDF</label>
+                    <div class="file-input-container">
+                        <div class="file-input-label">
+                            <span class="file-name" id="pdfFileName">Chưa chọn tệp</span>
+                            <input id="pdfFile" type="file" accept=".pdf" style="display:none" />
+                            <i class="fas fa-upload"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn-accent" id="btnSign" disabled>
+                        <i class="fas fa-pen-fancy"></i> Ký số tài liệu
+                    </button>
+                    <button id="btnReset" type="button" class="btn-warning">
+                        <i class="fas fa-redo"></i> Làm mới
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Signature Verification Panel -->
+        <div class="panel verification-panel">
+            <div class="panel-header">
+                <div class="panel-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h2 class="panel-title">Kiểm tra chữ ký số</h2>
+            </div>
+            
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                <div>Chọn file PDF đã ký số để kiểm tra tính hợp lệ của chữ ký</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="verifyPdfFile">File PDF cần kiểm tra</label>
+                <div class="file-input-container">
+                    <div class="file-input-label" id="verifyFileLabel">
+                        <span class="file-name" id="verifyFileName">Chưa chọn tệp</span>
+                        <input id="verifyPdfFile" type="file" accept=".pdf" style="display:none" />
+                        <i class="fas fa-upload"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn-info" id="btnVerify" disabled>
+                    <i class="fas fa-search"></i> Kiểm tra chữ ký
+                </button>
+            </div>
+            
+            <div id="verificationResult" class="signature-result" style="display: none;">
+                <h3 style="margin-bottom: 15px;">Kết quả kiểm tra</h3>
+                <div id="signatureList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+
+    <script>
+        // --- State ---
+        let pdfDoc = null;
+        const pages = [];
+        let stampContainer = null;
+        let stampSvg = null;
+        let stampPageIndex = 0;
+        let currentPage = 0;
+        let isDragging = false,
+            dragStartX = 0,
+            dragStartY = 0,
+            stampOffsetX = 0,
+            stampOffsetY = 0;
+        const el = id => document.getElementById(id);
+        const loadingEl = el('loading');
+        const pdfPreview = el('pdfPreview');
+        const errorAlert = el('errorAlert');
+        const errorMessage = el('errorMessage');
+
+        // Set current date as default
+        const today = new Date();
+        el('signDate').value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+        // File input handling
+        const fileInputLabel = document.querySelector('.file-input-label');
+        const pdfFileInput = el('pdfFile');
+        
+        fileInputLabel.addEventListener('click', function() {
+            pdfFileInput.click();
+        });
+        
+        pdfFileInput.addEventListener('change', function() {
+            handlePdfSelect.call(this);
+            el('pdfFileName').textContent = this.files[0] ? this.files[0].name : 'Chưa chọn tệp';
+            validateForm();
+        });
+        
+        // Verification file input handling
+        const verifyFileLabel = el('verifyFileLabel');
+        const verifyPdfFile = el('verifyPdfFile');
+        
+        verifyFileLabel.addEventListener('click', function() {
+            verifyPdfFile.click();
+        });
+        
+        verifyPdfFile.addEventListener('change', function() {
+            el('verifyFileName').textContent = this.files[0] ? this.files[0].name : 'Chưa chọn tệp';
+            el('btnVerify').disabled = !this.files[0];
+        });
+        
+        // Event listeners for form inputs
+        el('signerName').addEventListener('input', () => {
+            updateStampPreview();
+            validateForm();
+        });
+        el('signDate').addEventListener('input', () => {
+            updateStampPreview();
+            validateForm();
+        });
+        el('tvnCode').addEventListener('input', () => {
+            updateStampPreview();
+            validateForm();
+        });
+        el('sizeRange').addEventListener('input', () => {
+            setStampSize(+el('sizeRange').value);
+            updateStampPreview();
+        });
+        el('btnCenter').addEventListener('click', centerStamp);
+        el('btnRemove').addEventListener('click', removeStamp);
+        el('btnReset').addEventListener('click', () => location.reload());
+        el('btnSign').addEventListener('click', signPDF);
+        el('btnVerify').addEventListener('click', verifySignature);
+        
+        // Initialize stamp preview
+        updateStampPreview();
+
+        function showError(m) {
+            errorMessage.textContent = m;
+            errorAlert.style.display = 'flex';
+        }
+
+        function hideError() {
+            errorAlert.style.display = 'none';
+        }
+
+        function validateForm() {
+            const pdfF = el('pdfFile').files[0];
+            const signerName = el('signerName').value.trim();
+            const signDate = el('signDate').value.trim();
+            const tvnCode = el('tvnCode').value.trim();
+            const missing = [];
+            if (!pdfF) missing.push("File PDF");
+            if (!signerName) missing.push("Họ và tên");
+            if (!signDate) missing.push("Ngày ký");
+            if (!tvnCode) missing.push("Mã TVN");
+            if (missing.length > 0) {
+                showError("Thiếu thông tin: " + missing.join(", "));
+                el('btnSign').disabled = true;
+                return false;
+            }
+            hideError();
+            el('btnSign').disabled = false;
+            return true;
+        }
+
+        function showLoading(s) {
+            loadingEl.style.display = s ? 'flex' : 'none';
+        }
+
+        async function handlePdfSelect() {
+            const f = this.files[0];
+            if (!f) return;
+            showLoading(true);
+            try {
+                const bytes = new Uint8Array(await f.arrayBuffer());
+                await renderPDF(bytes);
+                ensureStamp();
+                centerStamp();
+            } catch (e) {
+                showError('Lỗi PDF: ' + e.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        async function renderPDF(bytes) {
+            const task = pdfjsLib.getDocument({
+                data: bytes
+            });
+            pdfDoc = await task.promise;
+            pdfPreview.innerHTML = '';
+            pages.length = 0;
+            
+            // Render all pages
+            for (let i = 1; i <= pdfDoc.numPages; i++) {
+                await renderPage(i);
+            }
+        }
+        
+        async function renderPage(pageNumber) {
+            if (!pdfDoc) return;
+            
+            const page = await pdfDoc.getPage(pageNumber);
+            const vp1 = page.getViewport({
+                scale: 1
+            });
+            const scale = Math.min((pdfPreview.clientWidth - 40) / vp1.width, 1.6);
+            const viewport = page.getViewport({
+                scale
+            });
+            const cont = document.createElement('div');
+            cont.className = 'page-container';
+            cont.style.width = viewport.width + 'px';
+            cont.style.height = viewport.height + 'px';
+            const canvas = document.createElement('canvas');
+            canvas.className = 'page-canvas';
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            const ctx = canvas.getContext('2d');
+            await page.render({
+                canvasContext: ctx,
+                viewport
+            }).promise;
+            cont.appendChild(canvas);
+            pdfPreview.appendChild(cont);
+            
+            pages[pageNumber - 1] = {
+                canvas,
+                ctx,
+                viewport,
+                viewport1: vp1,
+                container: cont
+            };
+            
+            cont.addEventListener('click', e => {
+                if (e.target === cont || e.target === canvas) {
+                    stampPageIndex = pageNumber - 1;
+                    attachStampToPage();
+                }
+            });
+        }
+        
+        function ensureStamp() {
+            if (stampContainer) return;
+            stampContainer = document.createElement('div');
+            stampContainer.classList.add('stamp-container');
+            stampContainer.style.width = '160px';
+            stampContainer.style.height = '160px';
+            stampContainer.style.left = '40px';
+            stampContainer.style.top = '40px';
+            stampSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            stampSvg.setAttribute('width', '100%');
+            stampSvg.setAttribute('height', '100%');
+            stampSvg.setAttribute('viewBox', '0 0 160 160');
+            stampContainer.appendChild(stampSvg);
+            attachStampToPage();
+            redrawStamp();
+            stampContainer.addEventListener('mousedown', startDrag);
+            window.addEventListener('mousemove', doDrag);
+            window.addEventListener('mouseup', stopDrag);
+        }
+
+        function startDrag(e) {
+            e.preventDefault();
+            isDragging = true;
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+            const rect = stampContainer.getBoundingClientRect();
+            stampOffsetX = dragStartX - rect.left;
+            stampOffsetY = dragStartY - rect.top;
+            stampContainer.style.cursor = 'grabbing';
+        }
+
+        function doDrag(e) {
+            if (!isDragging) return;
+            e.preventDefault();
+            const clientX = e.clientX,
+                clientY = e.clientY;
+            const cont = pages[stampPageIndex].container.getBoundingClientRect();
+            const x = Math.min(Math.max(clientX - cont.left - stampOffsetX, 0), cont.width - stampContainer.offsetWidth);
+            const y = Math.min(Math.max(clientY - cont.top - stampOffsetY, 0), cont.height - stampContainer.offsetHeight);
+            stampContainer.style.left = x + 'px';
+            stampContainer.style.top = y + 'px';
+        }
+
+        function stopDrag() {
+            isDragging = false;
+            stampContainer.style.cursor = 'grab';
+        }
+
+        function attachStampToPage() {
+            if (!pages.length || !stampContainer) return;
+            const cont = pages[stampPageIndex].container;
+            if (stampContainer.parentElement !== cont) {
+                cont.appendChild(stampContainer);
+            }
+        }
+
+        function redrawStamp() {
+            if (!stampSvg) return;
+            const name = el('signerName').value || 'Tên';
+            const date = (el('signDate').value ? new Date(el('signDate').value) : new Date()).toLocaleDateString('vi-VN').replace(/\//g, '.');
+            const tvnCode = el('tvnCode').value || 'Mã TVN';
+            const D = 160,
+                r = D / 2,
+                c = r,
+                lineY1 = c - D * 0.12,
+                lineY2 = c + D * 0.12;
+            stampSvg.innerHTML = `<defs><style>.red{fill:none;stroke:#e60000;stroke-width:${Math.max(3, D * 0.02)}}.txt{fill:#e60000;font-family:'Noto Sans',Arial;text-anchor:middle;dominant-baseline:middle}</style></defs>
+              <circle cx="${c}" cy="${c}" r="${r - Math.max(3, D * 0.02)}" class="red"/>
+              <line x1="${c - r * 0.85}" y1="${lineY1}" x2="${c + r * 0.85}" y2="${lineY1}" class="red"/>
+              <line x1="${c - r * 0.85}" y1="${lineY2}" x2="${c + r * 0.85}" y2="${lineY2}" class="red"/>
+              <text x="${c}" y="${c - D * 0.30}" class="txt" style="font-size:${D * 0.14}px">${name}</text>
+              <text x="${c}" y="${c}" class="txt" style="font-size:${D * 0.20}px;font-weight:700">${date}</text>
+              <text x="${c}" y="${c + D * 0.25}" class="txt" style="font-size:${D * 0.12}px">${tvnCode}</text>`;
+        }
+
+        function updateStampPreview() {
+            const previewEl = el('stampPreview');
+            if (!previewEl) return;
+            const name = el('signerName').value || 'Tên';
+            const date = (el('signDate').value ? new Date(el('signDate').value) : new Date()).toLocaleDateString('vi-VN').replace(/\//g, '.');
+            const tvnCode = el('tvnCode').value || 'Mã TVN';
+            const D = 120,
+                r = D / 2,
+                c = r,
+                lineY1 = c - D * 0.12,
+                lineY2 = c + D * 0.12;
+            previewEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${D}" height="${D}" viewBox="0 0 ${D} ${D}"><defs><style>.red{fill:none;stroke:#e60000;stroke-width:${Math.max(2, D * 0.02)}}.txt{fill:#e60000;font-family:'Noto Sans',Arial;text-anchor:middle;dominant-baseline:middle}</style></defs>
+              <circle cx="${c}" cy="${c}" r="${r - Math.max(2, D * 0.02)}" class="red"/>
+              <line x1="${c - r * 0.85}" y1="${lineY1}" x2="${c + r * 0.85}" y2="${lineY1}" class="red"/>
+              <line x1="${c - r * 0.85}" y1="${lineY2}" x2="${c + r * 0.85}" y2="${lineY2}" class="red"/>
+              <text x="${c}" y="${c - D * 0.30}" class="txt" style="font-size:${D * 0.14}px">${name}</text>
+              <text x="${c}" y="${c}" class="txt" style="font-size:${D * 0.20}px;font-weight:700">${date}</text>
+              <text x="${c}" y="${c + D * 0.25}" class="txt" style="font-size:${D * 0.12}px">${tvnCode}</text></svg>`;
+            if (stampSvg) {
+                redrawStamp();
+            }
+        }
+
+        function setStampSize(px) {
+            if (!stampContainer) return;
+            stampContainer.style.width = px + 'px';
+            stampContainer.style.height = px + 'px';
+            redrawStamp();
+        }
+
+        function centerStamp() {
+            if (!stampContainer || !pages.length) return;
+            const cont = pages[stampPageIndex].container,
+                w = stampContainer.offsetWidth,
+                h = stampContainer.offsetHeight;
+            stampContainer.style.left = ((cont.clientWidth - w) / 2) + 'px';
+            stampContainer.style.top = ((cont.clientHeight - h) / 2) + 'px';
+        }
+
+        function removeStamp() {
+            if (stampContainer && stampContainer.parentElement) {
+                stampContainer.parentElement.removeChild(stampContainer);
+            }
+            stampContainer = null;
+            stampSvg = null;
+        }
+
+        function collectStampPayload() {
+            if (!stampContainer || !pages.length) return null;
+            const pg = pages[stampPageIndex];
+            const canvas = pg.canvas;
+            const pdfW = pg.viewport1.width,
+                pdfH = pg.viewport1.height;
+            const scaleX = pdfW / canvas.width,
+                scaleY = pdfH / canvas.height;
+            const left = parseFloat(stampContainer.style.left) || 0,
+                top = parseFloat(stampContainer.style.top) || 0;
+            const dCss = stampContainer.offsetWidth;
+            const pdfX = left * scaleX,
+                pdfY = (canvas.height - (top + dCss)) * scaleY;
+            const pdfD = dCss * scaleX;
+            const name = el('signerName').value || 'Tên';
+            const date = (el('signDate').value ? new Date(el('signDate').value) : new Date()).toLocaleDateString('vi-VN').replace(/\//g, '.');
+            const tvnCode = el('tvnCode').value || 'Mã TVN';
+            return {
+                page: stampPageIndex + 1,
+                x: pdfX,
+                y: pdfY,
+                diameter: pdfD,
+                name,
+                date,
+                tvnCode
+            };
+        }
+        
+        async function signPDF() {
+            if (!validateForm()) return;
+            const pdfF = el('pdfFile').files[0];
+            const signerName = el('signerName').value.trim();
+            const signDate = el('signDate').value.trim();
+            const tvnCode = el('tvnCode').value.trim();
+            const stamp = collectStampPayload();
+            showLoading(true);
+            const fd = new FormData();
+            fd.append('pdfFile', pdfF);
+            fd.append('signerName', signerName);
+            fd.append('signDate', signDate);
+            fd.append('tvnCode', tvnCode);
+            if (stamp) {
+                fd.append('useStamp', 'true');
+                fd.append('stampPage', String(stamp.page));
+                fd.append('stampX', String(stamp.x.toFixed(2)));
+                fd.append('stampY', String(stamp.y.toFixed(2)));
+                fd.append('stampDiameter', String(stamp.diameter.toFixed(2)));
+                fd.append('stampName', stamp.name);
+                fd.append('stampDate', stamp.date);
+                fd.append('tvnCodeStamp', stamp.tvnCode);
+            } else {
+                fd.append('useStamp', 'false');
+            }
+            try {
+                const res = await fetch('/api/SignatureAPI/sign', {
+                    method: 'POST',
+                    body: fd
+                });
+                if (!res.ok) {
+                    const errorData = await res.json();
+                    const errorMsg = errorData.errors ? Object.values(errorData.errors).flat().join(', ') : errorData.title;
+                    throw new Error(errorMsg);
+                }
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = Object.assign(document.createElement('a'), {
+                    href: url,
+                    download: 'signed_document.pdf'
+                });
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 60000);
+            } catch (err) {
+                showError('Lỗi: ' + (err.message || err));
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        async function verifySignature() {
+            const file = el('verifyPdfFile').files[0];
+            if (!file) {
+                showError('Vui lòng chọn file PDF để kiểm tra');
+                return;
+            }
+            
+            showLoading(true);
+            const fd = new FormData();
+            fd.append('file', file);
+            
+            try {
+                const res = await fetch('/api/SignatureAPI/verify', {
+                    method: 'POST',
+                    body: fd
+                });
+                
+                if (!res.ok) {
+                    throw new Error(`Lỗi máy chủ: ${res.status}`);
+                }
+                
+                const result = await res.json();
+                displayVerificationResult(result);
+                
+            } catch (err) {
+                showError('Lỗi kiểm tra chữ ký: ' + (err.message || err));
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        function displayVerificationResult(result) {
+            const resultContainer = el('verificationResult');
+            const signatureList = el('signatureList');
+            
+            resultContainer.style.display = 'block';
+            signatureList.innerHTML = '';
+            
+            if (!result.valid) {
+                signatureList.innerHTML = `
+                    <div class="alert alert-error">
+                        <i class="fas fa-times-circle"></i>
+                        <div>${result.message || 'Không tìm thấy chữ ký số trong tài liệu'}</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            if (result.signatures && result.signatures.length > 0) {
+                result.signatures.forEach((sig, index) => {
+                    const isValid = sig.isSignatureValid && sig.areCertificatesValid;
+                    const sigElement = document.createElement('div');
+                    sigElement.className = `signature-item ${isValid ? 'signature-valid' : 'signature-invalid'}`;
+                    
+                    sigElement.innerHTML = `
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <h4 style="margin: 0;">Chữ ký ${index + 1}</h4>
+                            <span style="color: ${isValid ? 'var(--accent)' : 'var(--danger)'}; font-weight: bold;">
+                                ${isValid ? 'HỢP LỆ' : 'KHÔNG HỢP LỆ'}
+                            </span>
+                        </div>
+                        <div class="signature-detail">
+                            <dt>Người ký:</dt>
+                            <dd>${sig.signerName || 'Không xác định'}</dd>
+                            
+                            <dt>Thời gian ký:</dt>
+                            <dd>${sig.signingTime ? new Date(sig.signingTime).toLocaleString('vi-VN') : 'Không xác định'}</dd>
+                            
+                            <dt>Địa điểm ký:</dt>
+                            <dd>${sig.location || 'Không xác định'}</dd>
+                            
+                            <dt>Chữ ký hợp lệ:</dt>
+                            <dd>${sig.isSignatureValid ? 'Có' : 'Không'}</dd>
+                            
+                            <dt>Chứng chỉ hợp lệ:</dt>
+                            <dd>${sig.areCertificatesValid ? 'Có' : 'Không'}</dd>
+                        </div>
+                    `;
+                    
+                    signatureList.appendChild(sigElement);
+                });
+            } else {
+                signatureList.innerHTML = `
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <div>Tài liệu không chứa chữ ký số</div>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+
+</html>
